@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simplex Solver</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      color: #17233b;
+      background: #f3f6fb;
+      font-synthesis: none;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 0 20px 48px;
+      background:
+        radial-gradient(ellipse at 85% 4%, #dce8ff 0, transparent 34rem),
+        #f3f6fb;
+    }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      margin: 0 calc(50% - 50vw) 36px;
+      padding: 16px max(20px, calc((100vw - 1100px) / 2));
+      border-bottom: 1px solid #e3e9f2;
+      background: #fff;
+      box-shadow: 0 5px 20px #253c640a;
+    }
+
+    .header-inner {
+      display: flex;
+      width: min(100%, 1100px);
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0 auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .theme-toggle {
+      min-height: 40px;
+      padding: 0 12px;
+      border: 1px solid #dce3ee;
+      border-radius: 9px;
+      background: #fff;
+      color: #34425e;
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .header-tab {
+      min-height: 40px;
+      padding: 0 14px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      background: transparent;
+      color: #52617b;
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .header-tab:hover {
+      background: #f3f6fb;
+    }
+
+    .header-tab.active {
+      border-color: #dce5fb;
+      background: #f2f6ff;
+      color: #315fd5;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      flex: 0 0 42px;
+      place-items: center;
+      border-radius: 12px;
+      background: #315fd5;
+      color: #fff;
+      font-size: 1.3rem;
+      font-weight: 800;
+    }
+
+    .site-header h1 {
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+    }
+
+    .site-header .eyebrow {
+      margin: 3px 0 0;
+      font-size: 0.66rem;
+      letter-spacing: 0.12em;
+    }
+
+    main {
+      width: min(100%, 1100px);
+      margin: 0 auto;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .details-card,
+    .feedback-card,
+    .presenters-card {
+      padding: clamp(20px, 5vw, 34px);
+      border: 1px solid #e3e9f2;
+      border-radius: 20px;
+      background: #fff;
+      box-shadow: 0 18px 55px #253c6412;
+    }
+
+    .details-card h2,
+    .feedback-card h2,
+    .presenters-card h2 {
+      margin: 0 0 12px;
+    }
+
+    .presenters-intro {
+      margin: 0 0 20px;
+      color: #64718a;
+      line-height: 1.6;
+    }
+
+    .presenters-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .presenter-card:first-child {
+      grid-column: 1 / -1;
+      width: calc(50% - 7px);
+      justify-self: center;
+    }
+
+    .presenter-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 100px;
+      padding: 14px;
+      border: 1px solid #e3eaf7;
+      border-radius: 12px;
+      background: #fbfcfe;
+    }
+
+    .presenter-avatar {
+      display: block;
+      width: 64px;
+      height: 64px;
+      flex: 0 0 64px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #e4ecff;
+      color: #315fd5;
+      font-weight: 800;
+    }
+
+    span.presenter-avatar {
+      display: grid;
+      place-items: center;
+    }
+
+    .presenter-card h3 {
+      margin: 0;
+      font-size: 0.94rem;
+    }
+
+    .presenter-card p {
+      margin: 5px 0 0;
+      color: #64718a;
+      font-size: 0.8rem;
+      line-height: 1.4;
+    }
+
+    .tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 10px;
+      color: #315fd5;
+      font-size: 1.15rem;
+    }
+
+    .details-card p {
+      color: #64718a;
+      line-height: 1.65;
+    }
+
+    .details-card li {
+      margin-top: 9px;
+      color: #465675;
+      line-height: 1.6;
+    }
+
+    .feedback-form {
+      display: grid;
+      gap: 16px;
+    }
+
+    .feedback-form textarea {
+      width: 100%;
+      min-height: 150px;
+      resize: vertical;
+      padding: 12px;
+      border: 1px solid #dce3ee;
+      border-radius: 9px;
+      outline: none;
+      font: inherit;
+    }
+
+    .feedback-form textarea:focus,
+    .feedback-form select:focus {
+      border-color: #527ce5;
+      box-shadow: 0 0 0 3px #527ce522;
+    }
+
+    .feedback-form select {
+      width: 100%;
+      height: 44px;
+      padding: 0 12px;
+      border: 1px solid #dce3ee;
+      border-radius: 9px;
+      background: #fff;
+      color: #17233b;
+      font: inherit;
+    }
+
+    .feedback-status {
+      display: none;
+      color: #14763b;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .feedback-status.visible {
+      display: block;
+    }
+
+    .feedback-dialog {
+      width: min(92vw, 390px);
+      padding: 24px;
+      border: 1px solid #e3e9f2;
+      border-radius: 16px;
+      background: #fff;
+      color: #17233b;
+      text-align: center;
+      box-shadow: 0 24px 80px #17233b40;
+    }
+
+    .feedback-dialog::backdrop {
+      background: #11182799;
+      backdrop-filter: blur(3px);
+    }
+
+    .feedback-dialog h2 {
+      margin: 0 0 8px;
+    }
+
+    .feedback-dialog p {
+      margin: 0 0 16px;
+      color: #64718a;
+      line-height: 1.55;
+    }
+
+    .feedback-dialog img {
+      display: block;
+      width: min(100%, 220px);
+      height: auto;
+      margin: 0 auto 18px;
+      image-rendering: pixelated;
+    }
+
+    .feedback-dialog button {
+      min-width: 110px;
+      background: #315fd5;
+      color: #fff;
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      color: #e4e9f4;
+      background: #111827;
+    }
+
+    html[data-theme="dark"] body {
+      background:
+        radial-gradient(ellipse at 85% 4%, #263550 0, transparent 34rem),
+        #111827;
+    }
+
+    html[data-theme="dark"] .site-header,
+    html[data-theme="dark"] .card,
+    html[data-theme="dark"] .details-card,
+    html[data-theme="dark"] .feedback-card,
+    html[data-theme="dark"] .presenters-card,
+    html[data-theme="dark"] .result,
+    html[data-theme="dark"] .answer,
+    html[data-theme="dark"] .verification-card,
+    html[data-theme="dark"] .graph-wrap,
+    html[data-theme="dark"] .graph-canvas,
+    html[data-theme="dark"] .theme-toggle {
+      border-color: #344158;
+      background-color: #1d2738;
+      color: #e4e9f4;
+    }
+
+    html[data-theme="dark"] .feedback-dialog {
+      border-color: #344158;
+      background: #1d2738;
+      color: #e4e9f4;
+    }
+
+    html[data-theme="dark"] .feedback-dialog p {
+      color: #aeb9cd;
+    }
+
+    html[data-theme="dark"] .site-header {
+      box-shadow: 0 5px 20px #00000030;
+    }
+
+    html[data-theme="dark"] .header-tab {
+      color: #b7c1d5;
+    }
+
+    html[data-theme="dark"] .header-tab:hover {
+      background: #283449;
+    }
+
+    html[data-theme="dark"] .header-tab.active {
+      border-color: #435d8e;
+      background: #263753;
+      color: #a9c1ff;
+    }
+
+    html[data-theme="dark"] .brand-mark,
+    html[data-theme="dark"] .presenter-avatar {
+      background: #35569a;
+      color: #eef3ff;
+    }
+
+    html[data-theme="dark"] .intro,
+    html[data-theme="dark"] .section-note,
+    html[data-theme="dark"] .presenters-intro,
+    html[data-theme="dark"] .presenter-card p,
+    html[data-theme="dark"] .details-card p,
+    html[data-theme="dark"] .details-card li,
+    html[data-theme="dark"] .answer-label,
+    html[data-theme="dark"] .iterations,
+    html[data-theme="dark"] .pivot-note,
+    html[data-theme="dark"] .ratio-note,
+    html[data-theme="dark"] .ratio-list,
+    html[data-theme="dark"] label {
+      color: #aeb9cd;
+    }
+
+    html[data-theme="dark"] .equation,
+    html[data-theme="dark"] .equation-line,
+    html[data-theme="dark"] .verification-calculations,
+    html[data-theme="dark"] .presenter-card,
+    html[data-theme="dark"] .lp-model,
+    html[data-theme="dark"] .elimination-steps {
+      border-color: #344158;
+      background: #222e41;
+      color: #e4e9f4;
+    }
+
+    html[data-theme="dark"] input,
+    html[data-theme="dark"] textarea,
+    html[data-theme="dark"] select,
+    html[data-theme="dark"] .example-button {
+      border-color: #46536b;
+      background: #172131;
+      color: #e4e9f4;
+    }
+
+    html[data-theme="dark"] .result {
+      border-color: #344b74;
+      background: #1b2a41;
+    }
+
+    html[data-theme="dark"] .verification-status {
+      border-color: #26734b;
+      background: #173c2c;
+      color: #a5e5bb;
+    }
+
+    html[data-theme="dark"] .verification-status.false,
+    html[data-theme="dark"] .result.error {
+      border-color: #88434b;
+      background: #3a242b;
+      color: #ffc2c6;
+    }
+
+    html[data-theme="dark"] .tableau-scroll,
+    html[data-theme="dark"] .tableau th,
+    html[data-theme="dark"] .tableau td {
+      border-color: #344158;
+      background-color: #1d2738;
+      color: #e4e9f4;
+    }
+
+    html[data-theme="dark"] .tableau thead th {
+      background: #263349;
+      color: #c4cee0;
+    }
+
+    html[data-theme="dark"] .tableau .pivot-row > * {
+      background: #4a3e27;
+    }
+
+    html[data-theme="dark"] .tableau .pivot-column {
+      background: #293d5d;
+    }
+
+    html[data-theme="dark"] .tableau .pivot-cell {
+      background: #85691f;
+      color: #fff5d6;
+      outline-color: #c19a34;
+    }
+
+    html[data-theme="dark"] .lp-model-row {
+      border-color: #344158;
+      background: #1d2738;
+    }
+
+    html[data-theme="dark"] .graph-canvas svg line[stroke="#edf0f6"] {
+      stroke: #2b374b;
+    }
+
+    html[data-theme="dark"] .graph-canvas svg line[stroke="#34425e"] {
+      stroke: #aab8d0;
+    }
+
+    html[data-theme="dark"] .graph-canvas svg text[fill="#78859b"] {
+      fill: #aeb9cd;
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      color: #526b9c;
+      font-size: 0.78rem;
+      font-weight: 750;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 6vw, 3.25rem);
+      letter-spacing: -0.055em;
+    }
+
+    .intro {
+      max-width: 580px;
+      margin: 12px 0 28px;
+      color: #64718a;
+      line-height: 1.65;
+    }
+
+    .card {
+      padding: clamp(20px, 5vw, 34px);
+      border: 1px solid #e3e9f2;
+      border-radius: 20px;
+      background: #fff;
+      box-shadow: 0 18px 55px #253c6412;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0 0 15px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+
+    .section-note {
+      color: #7a879e;
+      font-size: 0.82rem;
+    }
+
+    .equation {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 35px minmax(0, 1fr);
+      align-items: end;
+      gap: 12px;
+      padding: 16px;
+      border: 1px solid #e7ecf4;
+      border-radius: 14px;
+      background: #fbfcfe;
+    }
+
+    .equation + .equation {
+      margin-top: 10px;
+    }
+
+    .equation-line {
+      display: block;
+      padding: 16px;
+      border: 1px solid #e7ecf4;
+      border-radius: 14px;
+      background: #fbfcfe;
+    }
+
+    .equation-line + .equation-line {
+      margin-top: 10px;
+    }
+
+    .equation-line input {
+      height: 48px;
+      font-size: 1.05rem;
+    }
+
+    .constraint-title {
+      display: block;
+      grid-column: 1 / -1;
+      margin-bottom: 8px;
+      color: #64718a;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 7px;
+      color: #64718a;
+      font-size: 0.77rem;
+      font-weight: 650;
+    }
+
+    input {
+      width: 100%;
+      min-width: 0;
+      height: 44px;
+      padding: 0 12px;
+      border: 1px solid #dce3ee;
+      border-radius: 9px;
+      outline: none;
+      background: #fff;
+      color: #17233b;
+      font: inherit;
+      font-size: 1rem;
+      transition: border-color 120ms ease, box-shadow 120ms ease;
+    }
+
+    input:focus {
+      border-color: #527ce5;
+      box-shadow: 0 0 0 3px #527ce522;
+    }
+
+    input:invalid {
+      border-color: #d54d5a;
+    }
+
+    .relation {
+      padding-bottom: 11px;
+      color: #526b9c;
+      font-size: 1.35rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .objective {
+      margin-top: 26px;
+    }
+
+    .objective .equation {
+      grid-template-columns: minmax(0, 1fr) 35px minmax(0, 1fr);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 24px;
+    }
+
+    button {
+      min-height: 45px;
+      padding: 0 17px;
+      border: 0;
+      border-radius: 10px;
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      transition: transform 120ms ease, background 120ms ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    .solve-button {
+      flex: 1 1 180px;
+      background: #315fd5;
+      color: #fff;
+    }
+
+    .solve-button:hover {
+      background: #244ebd;
+    }
+
+    .example-button {
+      border: 1px solid #dce3ee;
+      background: #fff;
+      color: #34425e;
+    }
+
+    .result {
+      display: none;
+      margin-top: 20px;
+      padding: 18px;
+      border: 1px solid #d9e5ff;
+      border-radius: 13px;
+      background: #f5f8ff;
+    }
+
+    .result.visible {
+      display: block;
+    }
+
+    .result.error {
+      border-color: #f0caca;
+      background: #fff7f7;
+      color: #8d2932;
+    }
+
+    .result h2 {
+      margin-bottom: 12px;
+    }
+
+    .answer-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .answer {
+      padding: 12px;
+      border: 1px solid #e3eaf7;
+      border-radius: 10px;
+      background: #fff;
+    }
+
+    .answer-label {
+      display: block;
+      margin-bottom: 5px;
+      color: #64718a;
+      font-size: 0.78rem;
+    }
+
+    .answer strong {
+      font-size: 1.2rem;
+    }
+
+    .iterations {
+      margin: 12px 0 0;
+      color: #64718a;
+      font-size: 0.82rem;
+    }
+
+    .verification {
+      margin-top: 24px;
+    }
+
+    .verification-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .verification-card {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 14px;
+      border: 1px solid #e3eaf7;
+      border-radius: 11px;
+      background: #fff;
+    }
+
+    .verification-card h3 {
+      margin: 0 0 12px;
+      color: #17834a;
+      font-size: 0.9rem;
+    }
+
+    .verification-calculations {
+      min-height: 120px;
+      padding: 12px;
+      border: 1px solid #e3eaf7;
+      border-radius: 8px;
+      background: #f8fafc;
+      font-size: 0.8rem;
+      line-height: 1.8;
+      overflow-wrap: anywhere;
+    }
+
+    .verification-calculations p {
+      margin: 0;
+    }
+
+    .verification-status {
+      padding: 14px;
+      border: 1px solid #16a34a;
+      border-radius: 8px;
+      background: #e9f9ed;
+      color: #14763b;
+      font-weight: 700;
+    }
+
+    .verification-status.false {
+      border-color: #dc3545;
+      background: #fff0f0;
+      color: #a3222e;
+    }
+
+    .tableau-steps {
+      margin-top: 20px;
+      border-top: 1px solid #e3eaf7;
+      padding-top: 16px;
+    }
+
+    .tableau-steps summary {
+      color: #315fd5;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .tableau-step {
+      margin-top: 16px;
+    }
+
+    .tableau-step h3 {
+      margin: 0 0 8px;
+      font-size: 0.92rem;
+    }
+
+    .pivot-note,
+    .ratio-note {
+      margin: 0 0 8px;
+      color: #64718a;
+      font-size: 0.82rem;
+      line-height: 1.5;
+    }
+
+    .ratio-list {
+      display: grid;
+      gap: 5px;
+      margin: 0 0 12px;
+      padding-left: 22px;
+      color: #64718a;
+      font-size: 0.82rem;
+      line-height: 1.5;
+    }
+
+    .ratio-list .chosen-ratio {
+      color: #234aab;
+      font-weight: 700;
+    }
+
+    .elimination-steps {
+      margin: 8px 0 12px;
+      padding: 10px 12px;
+      border-left: 3px solid #8da8ee;
+      border-radius: 0 8px 8px 0;
+      background: #f7f9ff;
+      color: #465675;
+      font-size: 0.82rem;
+      line-height: 1.6;
+    }
+
+    .elimination-table .operation-heading {
+      min-width: 220px;
+      text-align: center;
+    }
+
+    .elimination-table td {
+      text-align: center;
+    }
+
+    .elimination-table .entry-name {
+      color: #34425e;
+      font-weight: 700;
+      text-align: left;
+    }
+
+    .elimination-table .operation-calculation {
+      color: #34425e;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.78rem;
+      overflow-wrap: anywhere;
+      white-space: normal;
+    }
+
+    .tableau-scroll {
+      overflow-x: auto;
+      border: 1px solid #e3eaf7;
+      border-radius: 9px;
+      background: #fff;
+    }
+
+    .tableau {
+      width: 100%;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .tableau th,
+    .tableau td {
+      padding: 8px 11px;
+      border-bottom: 1px solid #edf0f6;
+      text-align: right;
+    }
+
+    .tableau thead th {
+      background: #f7f9fd;
+      color: #52617b;
+      font-size: 0.78rem;
+    }
+
+    .tableau tbody th {
+      color: #34425e;
+      text-align: left;
+    }
+
+    .tableau .pivot-row > * {
+      background: #fff5d6;
+    }
+
+    .tableau .pivot-column {
+      background: #e7efff;
+    }
+
+    .tableau thead .pivot-column {
+      color: #244ebd;
+    }
+
+    .tableau .pivot-cell {
+      position: relative;
+      background: #ffd66b;
+      color: #17233b;
+      font-weight: 800;
+      outline: 2px solid #e4a927;
+      outline-offset: -2px;
+    }
+
+    .tableau tr:last-child th,
+    .tableau tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .tableau .rhs {
+      border-left: 2px solid #dce3ee;
+      font-weight: 700;
+    }
+
+    .tableau .ratio-column {
+      border-left: 1px solid #e3eaf7;
+      color: #64718a;
+    }
+
+    .tableau .ratio-calculation {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .tableau .ratio-calculation strong {
+      color: #34425e;
+    }
+
+    .tableau .chosen-ratio-cell {
+      background: #e8f4e9;
+      color: #216333;
+      font-weight: 800;
+    }
+
+    .tableau .chosen-ratio-cell .ratio-calculation strong {
+      color: #216333;
+    }
+
+    .hint {
+      margin: 16px 0 0;
+      color: #78859b;
+      font-size: 0.82rem;
+      line-height: 1.6;
+    }
+
+    .graph-section {
+      margin-top: 24px;
+    }
+
+    .graph-wrap {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid #e3eaf7;
+      border-radius: 12px;
+      background: #fff;
+    }
+
+    .graph-canvas {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1;
+      min-height: 420px;
+      background: #fff;
+    }
+
+    .graph-canvas svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .lp-model {
+      margin-top: 16px;
+      padding: 16px;
+      border: 1px solid #e3e9f2;
+      border-radius: 12px;
+      background: #f8fafc;
+    }
+
+    .lp-model h3 {
+      margin: 0 0 12px;
+      color: #315fd5;
+      font-size: 0.98rem;
+    }
+
+    .lp-model-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.2fr);
+      align-items: center;
+      gap: 12px;
+      margin-top: 8px;
+      padding: 10px;
+      border: 1px solid #e3e9f2;
+      border-radius: 8px;
+      background: #fff;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.86rem;
+      overflow-wrap: anywhere;
+    }
+
+    .lp-model-input {
+      color: #52617b;
+    }
+
+    .lp-model-arrow {
+      color: #315fd5;
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      font-weight: 800;
+    }
+
+    .lp-model-standard {
+      color: #16803c;
+      font-weight: 700;
+    }
+
+    @media (max-width: 520px) {
+      .presenters-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .presenter-card:first-child {
+        grid-column: auto;
+        width: 100%;
+      }
+
+      body {
+        padding: 0 14px 30px;
+      }
+
+      .site-header {
+        margin-bottom: 26px;
+        padding-right: 14px;
+        padding-left: 14px;
+      }
+
+      .header-inner {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .header-tabs {
+        width: 100%;
+      }
+
+      .header-actions {
+        width: 100%;
+        flex-wrap: wrap;
+      }
+
+      .header-tabs {
+        flex: 1 1 100%;
+      }
+
+      .theme-toggle {
+        margin-left: auto;
+      }
+
+      .header-tab {
+        flex: 1;
+        padding: 0 8px;
+      }
+
+      .graph-canvas {
+        min-height: 360px;
+      }
+
+      .equation,
+      .objective .equation {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 12px;
+      }
+
+      .relation {
+        display: none;
+      }
+
+      .answer-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .verification-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .verification-calculations {
+        min-height: auto;
+      }
+
+      .lp-model-row {
+        grid-template-columns: 1fr;
+        gap: 5px;
+      }
+
+      .lp-model-arrow {
+        line-height: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <div>
+          <h1>Simplex Solver</h1>
+          <p class="eyebrow">Linear programming · Simplex method</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <nav class="header-tabs" aria-label="Main navigation" role="tablist">
+          <button class="header-tab active" id="home-tab" type="button" role="tab" aria-selected="true" aria-controls="home-panel" data-tab="home-panel">Home</button>
+          <button class="header-tab" id="details-tab" type="button" role="tab" aria-selected="false" aria-controls="details-panel" data-tab="details-panel">Details</button>
+          <button class="header-tab" id="presenters-tab" type="button" role="tab" aria-selected="false" aria-controls="presenters-panel" data-tab="presenters-panel">About Team</button>
+          <button class="header-tab" id="feedback-tab" type="button" role="tab" aria-selected="false" aria-controls="feedback-panel" data-tab="feedback-panel">Feedback</button>
+        </nav>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">🌙 Dark</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="home-panel" class="tab-panel active" role="tabpanel" aria-labelledby="home-tab">
+      <p class="intro">
+        Find the maximum value of an objective function with two variables and
+        two constraints.
+      </p>
+
+      <form id="solver-form" class="card">
+      <section aria-labelledby="constraints-heading">
+        <div class="section-heading">
+          <h2 id="constraints-heading">Constraints</h2>
+          <span class="section-note">Each constraint must be ≤ its RHS</span>
+        </div>
+
+        <div class="equation-line">
+          <span class="constraint-title">Constraint 1</span>
+          <div>
+            <label for="constraint1">Enter the whole constraint</label>
+            <input id="constraint1" name="constraint1" type="text" value="x + y <= 4" placeholder="2x + 3y <= 48" autocomplete="off" spellcheck="false" required>
+          </div>
+        </div>
+
+        <div class="equation-line">
+          <span class="constraint-title">Constraint 2</span>
+          <div>
+            <label for="constraint2">Enter the whole constraint</label>
+            <input id="constraint2" name="constraint2" type="text" value="x <= 2" placeholder="x + y <= 20" autocomplete="off" spellcheck="false" required>
+          </div>
+        </div>
+      </section>
+
+      <section class="objective" aria-labelledby="objective-heading">
+        <div class="section-heading">
+          <h2 id="objective-heading">Objective to maximize</h2>
+          <span class="section-note">Type the whole expression</span>
+        </div>
+        <div class="equation-line">
+          <div>
+            <label for="objective">Maximize Z =</label>
+            <input id="objective" name="objective" type="text" value="3x + 2y" placeholder="5x + 4y" autocomplete="off" spellcheck="false" required>
+          </div>
+        </div>
+      </section>
+
+      <div class="actions">
+        <button class="solve-button" type="submit">Solve with simplex</button>
+        <button class="example-button" id="example-button" type="button">Load example</button>
+      </div>
+
+      <section id="result" class="result" role="status" aria-live="polite"></section>
+      <p class="hint">
+        Enter each constraint on one line, for example <strong>2x + 3y &lt;= 48</strong>.
+        Enter the objective as an expression such as <strong>5x + 4y</strong>.
+        Assumes x ≥ 0, y ≥ 0, and nonnegative right-hand sides.
+      </p>
+      </form>
+    </section>
+
+    <section id="details-panel" class="tab-panel details-card" role="tabpanel" aria-labelledby="details-tab" hidden>
+      <h2>About the Simplex Solver</h2>
+      <p>This solver maximizes a linear objective with two nonnegative variables and two constraints of the form <strong>ax + by &lt;= c</strong>.</p>
+      <h2>How to use it</h2>
+      <ol>
+        <li>Enter each constraint with x and y terms, followed by <strong>&lt;=</strong> and a nonnegative right-hand side. For example: <strong>2x + 3y &lt;= 48</strong>.</li>
+        <li>Enter the objective expression to maximize, such as <strong>5x + 4y</strong>.</li>
+        <li>Select <strong>Solve with simplex</strong> to see the optimum, checks, and solution steps.</li>
+      </ol>
+      <p>The solver assumes x ≥ 0 and y ≥ 0. It accepts two constraints and reports an error for invalid or unbounded problems.</p>
+    </section>
+
+    <section id="presenters-panel" class="tab-panel presenters-card" role="tabpanel" aria-labelledby="presenters-tab" hidden>
+      <h2>Team Plate 🍽</h2>
+      <p class="presenters-intro">Group members of the Simplex Solver project.</p>
+      <div class="presenters-grid">
+        <article class="presenter-card">
+          <img class="presenter-avatar" src="assets/presenter-1.jpg" alt="Dugan, Kelly Denniel P">
+          <div>
+            <h3>Dugan, Kelly Denniel P</h3>
+            <p>Back-End Developer and Mathematician</p>
+            <div class="tools" role="img" aria-label="Skills: Java, JavaScript, Node.js, Python, HTML, and CSS">
+              <i class="fa-brands fa-java" aria-hidden="true"></i>
+              <i class="fa-brands fa-js" aria-hidden="true"></i>
+              <i class="fa-brands fa-node-js" aria-hidden="true"></i>
+              <i class="fa-brands fa-python" aria-hidden="true"></i>
+              <i class="fa-brands fa-html5" aria-hidden="true"></i>
+              <i class="fa-brands fa-css3-alt" aria-hidden="true"></i>
+              <i class="fa-brands fa-github" aria-hidden="true"></i>
+              <i class="fa-brands fa-discord" aria-hidden="true"></i>
+              <i class="fa-brands fa-windows" aria-hidden="true"></i>
+            </div>
+          </div>
+        </article>
+        <article class="presenter-card">
+          <img class="presenter-avatar" src="assets/presenter-3.png" alt="Balading, Kien M.">
+          <div>
+            <h3>Balading, Kien M.</h3>
+            <p>UI/UX Designer</p>
+            <div class="tools" role="img" aria-label="Skills: Python, HTML, CSS, and Figma">
+              <i class="fa-brands fa-python" aria-hidden="true"></i>
+              <i class="fa-brands fa-html5" aria-hidden="true"></i>
+              <i class="fa-brands fa-css3-alt" aria-hidden="true"></i>
+              <i class="fa-brands fa-figma" aria-hidden="true"></i>
+            </div>
+          </div>
+        </article>
+        <article class="presenter-card">
+          <img class="presenter-avatar" src="assets/presenter-5.png" alt="Novio, Joseph S.">
+          <div>
+            <h3>Novio, Joseph S.</h3>
+            <p>Quality Assurance</p>
+            <div class="tools" role="img" aria-label="Skills: HTML, Figma, Python, and CSS">
+              <i class="fa-brands fa-python" aria-hidden="true"></i>
+              <i class="fa-brands fa-html5" aria-hidden="true"></i>
+              <i class="fa-brands fa-css3-alt" aria-hidden="true"></i>
+              <i class="fa-brands fa-figma" aria-hidden="true"></i>
+            </div>
+          </div>
+        </article>
+        <article class="presenter-card">
+          <img class="presenter-avatar" src="assets/presenter-4.png" alt="Porteza, Lemuel De Torres">
+          <div>
+            <h3>Porteza, Lemuel De Torres</h3>
+            <div class="tools" role="img" aria-label="Skills: Python, HTML, and Figma">
+              <i class="fa-brands fa-python" aria-hidden="true"></i>
+              <i class="fa-brands fa-html5" aria-hidden="true"></i>
+              <i class="fa-brands fa-figma" aria-hidden="true"></i>
+            </div>
+          </div>
+        </article>
+        <article class="presenter-card">
+          <img class="presenter-avatar" src="assets/presenter-2.png" alt="De Asis, KC D.">
+          <div>
+            <h3>De Asis, KC D.</h3>
+            <p>Documentation</p>
+            <div class="tools" role="img" aria-label="Skill: Python">
+              <i class="fa-brands fa-python" aria-hidden="true"></i>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="feedback-panel" class="tab-panel feedback-card" role="tabpanel" aria-labelledby="feedback-tab" hidden>
+      <form id="feedback-form" class="feedback-form">
+        <div>
+          <h2>Share your feedback</h2>
+          <p class="section-note">Let us know how the solver works for you.</p>
+        </div>
+        <div>
+          <label for="feedback-name">Name (optional)</label>
+          <input id="feedback-name" name="name" type="text" autocomplete="name" placeholder="Your name">
+        </div>
+        <div>
+          <label for="feedback-rating">Rating</label>
+          <select id="feedback-rating" name="rating">
+            <option value="5">5 - Excellent</option>
+            <option value="4">4 - Good</option>
+            <option value="3">3 - Average</option>
+            <option value="2">2 - Poor</option>
+            <option value="1">1 - Very poor</option>
+          </select>
+        </div>
+        <div>
+          <label for="feedback-message">Comments</label>
+          <textarea id="feedback-message" name="message" placeholder="Write your feedback..." required></textarea>
+        </div>
+        <button class="solve-button" type="submit">Submit feedback</button>
+        <p id="feedback-status" class="feedback-status" role="status">Your email app should open with the feedback filled in. Review it and press Send to deliver your feedback.</p>
+      </form>
+      <dialog id="low-rating-dialog" class="feedback-dialog" aria-labelledby="low-rating-title" aria-describedby="low-rating-description">
+        <h2 id="low-rating-title">Thanks for your feedback</h2>
+        <p id="low-rating-description">Your feedback email is ready. Review it and press Send in your email app to complete submission.</p>
+        <img src="assets/feedback-qr.png" alt="Feedback QR code">
+        <button id="open-feedback-email" type="button">Open email app</button>
+        <button id="close-feedback-dialog" type="button">Close</button>
+      </dialog>
+    </section>
+
+  </main>
+
+  <script src="simplex.js" defer></script>
+</body>
+</html>
