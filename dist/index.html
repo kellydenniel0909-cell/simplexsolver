@@ -224,6 +224,102 @@
       line-height: 1.4;
     }
 
+    .teacher-section {
+      margin-top: 32px;
+      padding: 22px;
+      border: 1px solid #e3eaf7;
+      border-radius: 12px;
+      background: #fbfcfe;
+    }
+
+    .teacher-section h2 {
+      margin: 0 0 20px;
+      color: #315fd5;
+      font-size: 1.45rem;
+      text-align: center;
+    }
+
+    .teacher-card {
+      display: flex;
+      max-width: 860px;
+      align-items: center;
+      gap: 18px;
+      margin: 0 auto;
+    }
+
+    .teacher-avatar {
+      display: block;
+      width: 120px;
+      height: 120px;
+      flex: 0 0 120px;
+      border: 3px solid #d9e5ff;
+      border-radius: 14px;
+      background: #f5f8ff;
+      color: #315fd5;
+      font-size: 1.8rem;
+      font-weight: 800;
+      object-fit: cover;
+    }
+
+    .teacher-details {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .teacher-details h3 {
+      margin: 0;
+      color: #4160dd;
+      font-size: 1.18rem;
+    }
+
+    .teacher-details p {
+      margin: 10px 0;
+      color: #34425e;
+    }
+
+    .teacher-quote {
+      margin: 14px 0 0;
+      padding: 15px 18px;
+      border: 1px solid #e8eaf0;
+      border-radius: 12px;
+      background: #fff;
+      color: #34425e;
+      font-style: italic;
+      line-height: 1.6;
+    }
+
+    .project-info {
+      margin-top: 32px;
+    }
+
+    .project-info > h2 {
+      margin: 0 0 14px;
+    }
+
+    .project-info-grid {
+      display: grid;
+      gap: 18px;
+    }
+
+    .project-info-card {
+      padding: 18px;
+      border: 1px solid #e3eaf7;
+      border-radius: 12px;
+      background: #fbfcfe;
+    }
+
+    .project-info-card h3 {
+      margin: 0 0 12px;
+      color: #4160dd;
+      font-size: 1.05rem;
+    }
+
+    .project-info-card p {
+      margin: 0;
+      color: #34425e;
+      line-height: 1.6;
+    }
+
     .tools {
       display: flex;
       flex-wrap: wrap;
@@ -288,46 +384,6 @@
       display: block;
     }
 
-    .feedback-dialog {
-      width: min(92vw, 390px);
-      padding: 24px;
-      border: 1px solid #e3e9f2;
-      border-radius: 16px;
-      background: #fff;
-      color: #17233b;
-      text-align: center;
-      box-shadow: 0 24px 80px #17233b40;
-    }
-
-    .feedback-dialog::backdrop {
-      background: #11182799;
-      backdrop-filter: blur(3px);
-    }
-
-    .feedback-dialog h2 {
-      margin: 0 0 8px;
-    }
-
-    .feedback-dialog p {
-      margin: 0 0 16px;
-      color: #64718a;
-      line-height: 1.55;
-    }
-
-    .feedback-dialog img {
-      display: block;
-      width: min(100%, 220px);
-      height: auto;
-      margin: 0 auto 18px;
-      image-rendering: pixelated;
-    }
-
-    .feedback-dialog button {
-      min-width: 110px;
-      background: #315fd5;
-      color: #fff;
-    }
-
     html[data-theme="dark"] {
       color-scheme: dark;
       color: #e4e9f4;
@@ -354,16 +410,6 @@
       border-color: #344158;
       background-color: #1d2738;
       color: #e4e9f4;
-    }
-
-    html[data-theme="dark"] .feedback-dialog {
-      border-color: #344158;
-      background: #1d2738;
-      color: #e4e9f4;
-    }
-
-    html[data-theme="dark"] .feedback-dialog p {
-      color: #aeb9cd;
     }
 
     html[data-theme="dark"] .site-header {
@@ -394,9 +440,11 @@
     html[data-theme="dark"] .section-note,
     html[data-theme="dark"] .presenters-intro,
     html[data-theme="dark"] .presenter-card p,
+    html[data-theme="dark"] .teacher-details p,
     html[data-theme="dark"] .details-card p,
     html[data-theme="dark"] .details-card li,
     html[data-theme="dark"] .answer-label,
+    html[data-theme="dark"] .answer-decimal,
     html[data-theme="dark"] .iterations,
     html[data-theme="dark"] .pivot-note,
     html[data-theme="dark"] .ratio-note,
@@ -409,10 +457,47 @@
     html[data-theme="dark"] .equation-line,
     html[data-theme="dark"] .verification-calculations,
     html[data-theme="dark"] .presenter-card,
+    html[data-theme="dark"] .teacher-quote,
+    html[data-theme="dark"] .project-info-card,
     html[data-theme="dark"] .lp-model,
     html[data-theme="dark"] .elimination-steps {
       border-color: #344158;
       background: #222e41;
+      color: #e4e9f4;
+    }
+
+    html[data-theme="dark"] .teacher-section {
+      border-color: #344158;
+      background: #1d2738;
+    }
+
+    html[data-theme="dark"] .teacher-section h2,
+    html[data-theme="dark"] .teacher-details h3 {
+      color: #a9b8ff;
+    }
+
+    html[data-theme="dark"] .teacher-quote {
+      border-color: #344158;
+      background: #222e41;
+      color: #e4e9f4;
+    }
+
+    html[data-theme="dark"] .teacher-avatar {
+      border-color: #435d8e;
+      background: #263753;
+      color: #c4d0ff;
+    }
+
+    html[data-theme="dark"] .project-info-card {
+      background: #222e41;
+      border-color: #344158;
+    }
+
+    html[data-theme="dark"] .project-info-card h3 {
+      color: #a9b8ff;
+    }
+
+    html[data-theme="dark"] .project-info-card p {
       color: #e4e9f4;
     }
 
@@ -708,6 +793,13 @@
 
     .answer strong {
       font-size: 1.2rem;
+    }
+
+    .answer-decimal {
+      display: block;
+      margin-top: 4px;
+      color: #64718a;
+      font-size: 0.82rem;
     }
 
     .iterations {
@@ -1028,6 +1120,21 @@
         width: 100%;
       }
 
+      .teacher-section {
+        padding: 16px;
+      }
+
+      .teacher-card {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .teacher-avatar {
+        width: 88px;
+        height: 88px;
+        flex-basis: 88px;
+      }
+
       body {
         padding: 0 14px 30px;
       }
@@ -1264,6 +1371,34 @@
           </div>
         </article>
       </div>
+      <section class="teacher-section" aria-labelledby="teacher-heading">
+        <h2 id="teacher-heading">Our Teacher</h2>
+        <article class="teacher-card">
+          <img class="teacher-avatar" src="assets/teacher.jpg" alt="PTL. Norcelito Galvan">
+          <div class="teacher-details">
+            <h3>PTL. Norcelito Galvan</h3>
+            <p><strong>Subject:</strong> Quantitative Methods</p>
+            <blockquote class="teacher-quote">“Every problem is a chance to think clearly, learn deeply, and grow with confidence.”</blockquote>
+          </div>
+        </article>
+      </section>
+      <section class="project-info" aria-labelledby="project-info-heading">
+        <h2 id="project-info-heading">Project Information</h2>
+        <div class="project-info-grid">
+          <article class="project-info-card">
+            <h3>Objective</h3>
+            <p>Make the Simplex method easier to learn by showing the reasoning and each step of a solution.</p>
+          </article>
+          <article class="project-info-card">
+            <h3>Technologies</h3>
+            <p>Built with HTML, CSS, and plain JavaScript for a lightweight, framework-free experience.</p>
+          </article>
+          <article class="project-info-card">
+            <h3>Features</h3>
+            <p>Generate tableaux, guide pivot choices, check constraints, and follow the solution from start to finish.</p>
+          </article>
+        </div>
+      </section>
     </section>
 
     <section id="feedback-panel" class="tab-panel feedback-card" role="tabpanel" aria-labelledby="feedback-tab" hidden>
@@ -1290,16 +1425,11 @@
           <label for="feedback-message">Comments</label>
           <textarea id="feedback-message" name="message" placeholder="Write your feedback..." required></textarea>
         </div>
-        <button class="solve-button" type="submit">Submit feedback</button>
-        <p id="feedback-status" class="feedback-status" role="status">Your email app should open with the feedback filled in. Review it and press Send to deliver your feedback.</p>
+        <div class="actions">
+          <button class="solve-button" type="submit">Submit feedback</button>
+        </div>
+        <p id="feedback-status" class="feedback-status" role="status">Your email draft will open with your feedback filled in. Review it and press Send to deliver it.</p>
       </form>
-      <dialog id="low-rating-dialog" class="feedback-dialog" aria-labelledby="low-rating-title" aria-describedby="low-rating-description">
-        <h2 id="low-rating-title">Thanks for your feedback</h2>
-        <p id="low-rating-description">Your feedback email is ready. Review it and press Send in your email app to complete submission.</p>
-        <img src="assets/feedback-qr.png" alt="Feedback QR code">
-        <button id="open-feedback-email" type="button">Open email app</button>
-        <button id="close-feedback-dialog" type="button">Close</button>
-      </dialog>
     </section>
 
   </main>

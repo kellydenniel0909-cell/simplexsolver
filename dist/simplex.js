@@ -275,9 +275,20 @@
     }
 
     function formatRhs(value) {
+      return formatNumber(value);
+    }
+
+    function formatDecimal(value) {
       return new Intl.NumberFormat(undefined, {
-        maximumFractionDigits: 6
+        maximumSignificantDigits: 10
       }).format(value);
+    }
+
+    function formatAnswer(value) {
+      const decimal = Number.isInteger(value)
+        ? ""
+        : `<span class="answer-decimal">≈ ${formatDecimal(value)}</span>`;
+      return `<strong>${formatNumber(value)}</strong>${decimal}`;
     }
 
     function formatGraphNumber(value) {
@@ -761,7 +772,7 @@
         <section class="graph-section" aria-labelledby="graph-heading">
           <div class="section-heading">
             <h2 id="graph-heading">Feasible region graph</h2>
-            <span class="section-note">The green dashed line shows Z = ${formatGraphNumber(maximum)}</span>
+            <span class="section-note">The green dashed line shows Z = ${formatNumber(maximum)}</span>
           </div>
           <div class="graph-wrap">
             <div class="desmos-layout">
@@ -773,7 +784,7 @@
                   ${objectiveLine}
                   <circle cx="${toSvgX(x)}" cy="${toSvgY(y)}" r="8" fill="#17834a" stroke="#fff" stroke-width="3"/>
                   <text x="${toSvgX(x) + 12}" y="${toSvgY(y) - 12}" font-size="13" font-weight="700" fill="#14763b">
-                    Optimal (${formatGraphNumber(x)}, ${formatGraphNumber(y)})
+                    Optimal (${formatNumber(x)}, ${formatNumber(y)})
                   </text>
                   <text x="${margin.left + plotWidth}" y="${margin.top + plotHeight + 42}" text-anchor="end" font-size="13" font-weight="700" fill="#34425e">x</text>
                   <text x="${margin.left - 38}" y="${margin.top + 12}" text-anchor="middle" font-size="13" font-weight="700" fill="#34425e">y</text>
@@ -994,15 +1005,15 @@
     function showResult(solution) {
       result.className = "result visible";
       result.innerHTML = `
+        ${renderTrace(solution.trace, solution.values)}
         <h2>Optimal solution</h2>
         <div class="answer-grid">
-          <div class="answer"><span class="answer-label">x</span><strong>${formatNumber(solution.x)}</strong></div>
-          <div class="answer"><span class="answer-label">y</span><strong>${formatNumber(solution.y)}</strong></div>
-          <div class="answer"><span class="answer-label">Maximum Z</span><strong>${formatNumber(solution.maximum)}</strong></div>
+          <div class="answer"><span class="answer-label">x</span>${formatAnswer(solution.x)}</div>
+          <div class="answer"><span class="answer-label">y</span>${formatAnswer(solution.y)}</div>
+          <div class="answer"><span class="answer-label">Maximum Z</span>${formatAnswer(solution.maximum)}</div>
         </div>
         <p class="iterations">Simplex pivots: ${solution.pivots}</p>
         ${renderVerification(solution)}
-        ${renderTrace(solution.trace, solution.values)}
         ${renderGraph(solution)}
       `;
     }
@@ -1059,28 +1070,41 @@
       themeToggle.textContent = darkMode ? "☀️ Light" : "🌙 Dark";
     });
 
-    let pendingFeedbackEmail = "";
-    document.getElementById("feedback-form").addEventListener("submit", (event) => {
-      event.preventDefault();
-      const feedbackForm = event.currentTarget;
-      if (!feedbackForm.reportValidity()) return;
+    const feedbackForm = document.getElementById("feedback-form");
+
+    function readFeedback() {
       const name = document.getElementById("feedback-name").value.trim() || "Not provided";
       const rating = document.getElementById("feedback-rating").value;
       const message = document.getElementById("feedback-message").value.trim();
-      const email = new URLSearchParams({
+      return {
         subject: "Simplex Solver feedback",
         body: `Name: ${name}\nRating: ${rating}/5\n\nFeedback:\n${message}`
+      };
+    }
+
+    feedbackForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!feedbackForm.reportValidity()) return;
+      const feedback = readFeedback();
+      const email = new URLSearchParams({
+        subject: feedback.subject,
+        body: feedback.body
       });
-
+      const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+      const emailUrl = isMobile
+        ? `mailto:kellydenniel0909@gmail.com?${email.toString()}`
+        : `https://mail.google.com/mail/?${new URLSearchParams({
+          view: "cm",
+          fs: "1",
+          to: "kellydenniel0909@gmail.com",
+          su: feedback.subject,
+          body: feedback.body
+        }).toString()}`;
       document.getElementById("feedback-status").classList.add("visible");
-      pendingFeedbackEmail = `mailto:kellydenniel0909@gmail.com?${email.toString()}`;
-      document.getElementById("low-rating-dialog").showModal();
+      if (isMobile) {
+        window.location.href = emailUrl;
+      } else {
+        window.open(emailUrl, "_blank", "noopener,noreferrer");
+      }
     });
 
-    document.getElementById("open-feedback-email").addEventListener("click", () => {
-      if (pendingFeedbackEmail) window.location.href = pendingFeedbackEmail;
-    });
-
-    document.getElementById("close-feedback-dialog").addEventListener("click", () => {
-      document.getElementById("low-rating-dialog").close();
-    });
